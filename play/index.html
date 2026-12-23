@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower POV - play in your browser</title>
+<meta name="description" content="Tower defence where any tower can be entered and fought from in first person. Play solo in your browser.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --gold: #e6b65c; --dim: #a59a86; --night: #07070b; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--night); color: #f1e9d8;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  #stage { position: relative; flex: 1; min-height: 0; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  footer { display: flex; justify-content: center; gap: 1.5em; padding: 7px 16px; font-size: 14px;
+    color: var(--dim); background: #0d0c12; border-top: 1px solid #2a2418; }
+  a { color: var(--gold); }
+  #cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; padding: 24px; text-align: center; background: var(--night); }
+  #cover[hidden] { display: none; }
+  h1 { margin: 0; font-size: clamp(30px, 6vw, 60px); letter-spacing: .14em; font-weight: 700; color: var(--gold); }
+  #bar { width: min(420px, 80vw); height: 6px; border-radius: 3px; background: #2a2418; overflow: hidden; }
+  #fill { width: 100%; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+  #text { margin: 0; max-width: 34em; color: var(--dim); min-height: 1.5em; }
+  .failed #bar { display: none; }
+  .failed #text { color: #f1e9d8; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" tabindex="0" aria-label="Tower POV"></canvas>
+  <div id="cover">
+    <h1>TOWER POV</h1>
+    <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+    <p id="text" role="status">Loading</p>
+  </div>
+</div>
+<footer><span id="slow" hidden>Runs best in Chrome or Edge; Safari is slower for now.</span><a href="https://www.meta.com/experiences/tower-pov/1464299020104385/" target="_blank" rel="noopener">Get it free on Meta Quest</a><a href="https://towerpov.com/">About the game</a></footer>
+<noscript>Tower POV needs JavaScript to run in the browser.</noscript>
+<script type="module" src="boot.js?v=1e7dfbb16ecc"></script>
+</body>
+</html>
