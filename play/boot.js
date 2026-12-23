@@ -1,10 +1,10 @@
 // Starts Tower POV in the page (docs/web.md): checks the browser, downloads the program and
 // the sounds with one progress bar, decodes the sounds with the browser's own decoder and
 // starts the game. `window.towerpov` is what the game calls back (crates/game/src/web.rs).
-// scripts/make-web.sh fills in 1e7dfbb16ecc and the sizes.
+// scripts/make-web.sh fills in a749a2173cb5 and the sizes.
 
-const BUILD = "1e7dfbb16ecc";
-const SIZES = { wasm: 8464829, pack: 9710776 };
+const BUILD = "a749a2173cb5";
+const SIZES = { wasm: 8505773, pack: 9710776 };
 
 const cover = document.getElementById("cover");
 const text = document.getElementById("text");
@@ -124,9 +124,6 @@ async function unpack(pack, give) {
 }
 
 async function start() {
-  // Safari's WebGPU runs the game slowly for now: say so, and still let people play.
-  const ua = navigator.userAgent;
-  if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)) document.getElementById("slow").hidden = false;
   if (!navigator.gpu) {
     return window.towerpov.fail("This browser cannot run the game: it has no WebGPU. Try a current Chrome, Edge or Safari on a computer.");
   }
@@ -147,6 +144,10 @@ async function start() {
   await game.default({ module_or_path: wasm });
   await unpack(pack, game.web_asset);
   progress(0.95);
+  // (`?perf=1`: the measurement mode, docs/web.md.)
+  if (new URLSearchParams(location.search).get("perf") === "1") {
+    await (await import(`./perf.js?v=${BUILD}`)).measure(game);
+  }
   await game.web_start();
 }
 
