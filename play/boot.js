@@ -1,10 +1,10 @@
 // Starts Tower POV in the page (docs/web.md): checks the browser, downloads the program and
 // the sounds with one progress bar, decodes the sounds with the browser's own decoder and
 // starts the game. `window.towerpov` is what the game calls back (crates/game/src/web.rs).
-// scripts/make-web.sh fills in f59fed5a5eb2 and the sizes.
+// scripts/make-web.sh fills in 7d0153a48b1a and the sizes.
 
-const BUILD = "f59fed5a5eb2";
-const SIZES = { wasm: 9022046, pack: 9748255 };
+const BUILD = "7d0153a48b1a";
+const SIZES = { wasm: 9106802, pack: 9748255 };
 
 const cover = document.getElementById("cover");
 const text = document.getElementById("text");
@@ -12,6 +12,8 @@ const fill = document.getElementById("fill");
 const bar = document.getElementById("bar");
 const canvas = document.getElementById("game");
 let failed = false;
+let heart = null;
+let tick = null;
 
 function progress(part) {
   const p = Math.min(1, part);
@@ -40,6 +42,17 @@ window.towerpov = {
   step(message) {
     text.textContent = message;
     return new Promise((done) => setTimeout(done, 60));
+  },
+  // An online match goes on while the page is hidden. The browser then draws no frames and
+  // slows the page's own timers down, but not a worker's: one calls the game steadily.
+  beat(on) {
+    if (heart) heart.terminate();
+    heart = null;
+    if (!on || !tick) return;
+    const url = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 16)"]));
+    heart = new Worker(url);
+    URL.revokeObjectURL(url);
+    heart.onmessage = tick;
   },
 };
 
@@ -142,6 +155,7 @@ async function start() {
   ]);
   text.textContent = "Tuning the instruments";
   await game.default({ module_or_path: wasm });
+  tick = () => { if (!failed) game.web_tick(); };
   await unpack(pack, game.web_asset);
   progress(0.95);
   // (`?perf=1`: the measurement mode, docs/web.md.)
